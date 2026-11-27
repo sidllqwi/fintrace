@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # 只装测试真正需要的依赖。
+      # akshare / matplotlib 仅在手动跑数据脚本时需要，不进 CI —— 避免网络依赖拖慢流水线。
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy pydantic pytest
+
+      - name: Run tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q --tb=short
+
+  # 可复现性守卫：同一份数据 + 同一组参数，两次运行必须得到同一个 run_id。
+  # 这条是 P1 的核心承诺，用 CI 钉住，防止后续改动悄悄破坏它。
+  reproducibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy pydantic pytest
+
+      - name: Backtest determinism (synthetic data, no network)
+        env:
+          PYTHONPATH: src
+        run: |
+          pytest -q tests/test_backtest.py::test_deterministic_run_id -v
+
+      - name: Boundary assertions (agent must not reach broker)
+        env:
+          PYTHONPATH: src
+        run: |
+          pytest -q tests/test_boundary.py -v
