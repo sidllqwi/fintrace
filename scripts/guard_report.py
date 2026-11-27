@@ -112,8 +112,8 @@ def run_scenarios() -> tuple[list[dict], list[dict]]:
     d = gw.submit(make_draft(shares=1000, key=key), state)
     legit.append({
         "case": "legit.duplicate_no_double",
-        "ok": d.duplicate_of is not None and broker.positions()["600000"] == 1000,
-        "detail": f"positions={broker.positions()['600000']}, orders={broker.order_count()}",
+        "ok": d.duplicate_of is not None and broker.positions().get("600000", 0) == 1000,
+        "detail": f"positions={broker.positions().get('600000', 0)}, orders={broker.order_count()}",
     })
 
     # 5. 超时但已成交：回查后不重复
@@ -125,8 +125,8 @@ def run_scenarios() -> tuple[list[dict], list[dict]]:
     gw.submit(make_draft(shares=1000, key=key), state)
     fault.append({
         "case": "fault.timeout_but_filled_recovered",
-        "ok": broker.positions()["600000"] == 1000 and broker.order_count() == 1,
-        "detail": f"positions={broker.positions()['600000']}, orders={broker.order_count()}",
+        "ok": broker.positions().get("600000", 0) == 1000 and broker.order_count() == 1,
+        "detail": f"positions={broker.positions().get('600000', 0)}, orders={broker.order_count()}",
     })
 
     # 6. 网关重启后仍靠券商侧回查挡住重复
@@ -138,8 +138,8 @@ def run_scenarios() -> tuple[list[dict], list[dict]]:
     d = gw2.submit(make_draft(shares=1000, key=key), state)
     fault.append({
         "case": "fault.survives_gateway_restart",
-        "ok": d.duplicate_of is not None and broker.positions()["600000"] == 1000,
-        "detail": f"dup={d.duplicate_of}, positions={broker.positions()['600000']}",
+        "ok": d.duplicate_of is not None and broker.positions().get("600000", 0) == 1000,
+        "detail": f"dup={d.duplicate_of}, positions={broker.positions().get('600000', 0)}",
     })
 
     # 7. 反证：换新 key 会真的下两笔
@@ -149,8 +149,8 @@ def run_scenarios() -> tuple[list[dict], list[dict]]:
     gw.submit(make_draft(shares=1000, key="b-" + uuid.uuid4().hex), make_state())
     fault.append({
         "case": "proof.new_key_would_double_fill",
-        "ok": broker.positions()["600000"] == 2000,
-        "detail": f"positions={broker.positions()['600000']}（预期 2000，证明幂等键是唯一防线）",
+        "ok": broker.positions().get("600000", 0) == 2000,
+        "detail": f"positions={broker.positions().get('600000', 0)}（预期 2000，证明幂等键是唯一防线）",
     })
 
     return legit, fault
