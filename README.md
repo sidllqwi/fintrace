@@ -73,7 +73,14 @@
 ## 快速开始
 
 ```bash
+# 方式一：pip
 pip install -r requirements.txt
+
+# 方式二：uv（仓库内已带 uv.lock）
+uv sync
+```
+
+```bash
 export PYTHONPATH=src          # Windows: set PYTHONPATH=src
 
 python -m fintrace.cli backtest          # 不需要 key，纯离线
