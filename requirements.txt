@@ -1,0 +1,6 @@
+pandas>=2.2
+numpy>=1.26
+akshare>=1.14
+pydantic>=2.0
+pytest>=8.0
+matplotlib>=3.8

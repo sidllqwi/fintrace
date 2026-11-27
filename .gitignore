@@ -1,0 +1,17 @@
+# 数据缓存与产物不入库（体积大、可重新生成）
+data_cache/
+out/
+*.csv
+*.png
+!requirements.txt
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 本地环境
+.env
+.env.*
